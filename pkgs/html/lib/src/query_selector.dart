@@ -9,7 +9,7 @@ import 'package:csslib/parser.dart';
 import 'package:csslib/visitor.dart';
 
 import '../dom.dart';
-import 'constants.dart' show isWhitespaceCC;
+import 'constants.dart' show AsciiUpperToLower, isWhitespaceCC;
 import 'css_class_set.dart' show hasHtmlClassToken;
 
 Element? querySelector(Node node, String selector) =>
@@ -262,10 +262,18 @@ class SelectorEvaluator extends Visitor {
       case 'lang':
         // TODO(jmesserly): shouldn't need to get the raw text here, but csslib
         // gets confused by the "-" in the expression, such as in "es-AR".
-        final toMatch = node.expression.span.text;
-        final lang = _getInheritedLanguage(_element);
+        final expressions = node.expression.expressions;
+        if (expressions.isEmpty) return false;
+        // csslib's expression span may cover only the final term of a
+        // hyphenated language tag. Reconstruct the complete source range.
+        final argumentSpan = expressions
+            .map((expression) => expression.span!)
+            .reduce((first, next) => first.union(next));
+        final toMatch = argumentSpan.text.toAsciiLowerCase();
+        final lang = _getInheritedLanguage(_element)?.toAsciiLowerCase();
         // TODO(jmesserly): implement wildcards in level 4
-        return lang != null && lang.startsWith(toMatch);
+        return lang != null &&
+            (lang == toMatch || lang.startsWith('$toMatch-'));
     }
     throw _unimplemented(node);
   }
