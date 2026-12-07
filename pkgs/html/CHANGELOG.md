@@ -1,5 +1,10 @@
 ## 0.15.8-wip
 
+- Support numeric `:nth-last-child()`, `:nth-of-type()` and
+  `:nth-last-of-type()` selectors, ignoring non-element siblings and matching
+  the namespace when counting siblings of the same type. As with `:nth-child()`,
+  `An+B`, `odd` and `even` expressions are not yet supported.
+
 - Reduce allocations when parsing and serializing: `HtmlInputStream` no longer copies the input when it needs no newline or surrogate normalization, and `htmlSerializeEscape` copies unescaped runs at once and returns the input unchanged when nothing needs escaping.
 - Fix `Element.text`, `DocumentFragment.text` and `Node.textContent` throwing a `StackOverflowError` on very deeply nested elements; text is now extracted iteratively.
 - Fix `Node.remove` and `NodeList.remove` leaving a stale `parentNode`, `Node.insertBefore`, `NodeList.insert`, `insertAll` and `operator []=` using a shifted index when moving an earlier sibling, and `reparentChildren` emptying a node reparented to itself. Moving all children of another node (`append` of a `DocumentFragment`, `reparentChildren`, `innerHtml`) now runs in linear time.

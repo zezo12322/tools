@@ -235,6 +235,9 @@ class SelectorEvaluator extends Visitor {
 
       // http://dev.w3.org/csswg/selectors-4/#the-nth-child-pseudo
       case 'nth-child':
+      case 'nth-last-child':
+      case 'nth-of-type':
+      case 'nth-last-of-type':
         // TODO(jmesserly): support An+B syntax too.
         final exprs = node.expression.expressions;
         if (exprs.length == 1 && exprs[0] is LiteralTerm) {
@@ -248,10 +251,19 @@ class SelectorEvaluator extends Visitor {
           final numericLiteral = literal.value as num;
           final parent = _element!.parentNode;
           if (parent == null) return false;
+          final ofType = node.name.endsWith('of-type');
+          final fromEnd = node.name.startsWith('nth-last-');
+          final siblings = fromEnd ? parent.nodes.reversed : parent.nodes;
           var index = 0;
           // previousElementSibling searches the child list on every access.
-          for (final sibling in parent.nodes) {
-            if (sibling is Element) index++;
+          for (final sibling in siblings) {
+            if (sibling is! Element) continue;
+            if (ofType &&
+                (sibling.localName != _element!.localName ||
+                    sibling.namespaceUri != _element!.namespaceUri)) {
+              continue;
+            }
+            index++;
             if (identical(sibling, _element)) return index == numericLiteral;
           }
           return false;
